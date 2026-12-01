@@ -210,6 +210,7 @@ Configure Agent Cockpit via **VS Code Settings** (`agentCockpit.*`) or via the `
 | `agentCockpit.ticketPattern` | — | `""` | Custom regular expression override for matching ticket keys. |
 | `agentCockpit.closeTerminalOnArchive` | — | `true` | Automatically close the associated VS Code terminal tab when archiving a session (moving to history). |
 | `agentCockpit.notifyOnWaiting` | — | `"smart"` | Notification behavior when a session needs input or fails: `"smart"` (only notifies when its terminal is not currently focused), `"always"`, or `"off"`. Includes a 1-click **Jump to Terminal** action. |
+| `agentCockpit.cacheCountdown` | — | `"auto"` | Controls when the prompt cache countdown pill is shown: `"auto"` (only shown for 5-minute TTL; automatically hidden when 1-hour caching is configured), `"always"`, or `"off"`. |
 | — | `JIRA_URL`, `JIRA_TOKEN`, `JIRA_EMAIL` | — | Base URL and PAT/API token for Jira REST lookups (with `JIRA_EMAIL` uses Basic Auth for Jira Cloud; otherwise Bearer PAT). Automatically falls back to `acli` or `jira-cli` when unset. |
 | — | `CLAUDE_CODE_PROMPT_CACHE_TTL=1h` | `5m` | Sets the prompt cache countdown to 1 hour instead of 5 minutes (also honours `ENABLE_PROMPT_CACHING_1H`). |
 

@@ -136,6 +136,21 @@
           ],
           "default": "smart",
           "description": "Show a VS Code notification with a 'Jump to Terminal' action when a session needs input or fails."
+        },
+        "agentCockpit.cacheCountdown": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "always",
+            "off"
+          ],
+          "enumDescriptions": [
+            "Show the prompt cache countdown pill only when the prompt cache TTL is 5 minutes; hide it automatically when 1-hour caching is configured.",
+            "Always show the prompt cache countdown pill on warm sessions.",
+            "Never show the prompt cache countdown pill."
+          ],
+          "default": "auto",
+          "description": "Control when the prompt cache countdown pill is displayed on session cards."
         }
       }
     },

@@ -39,6 +39,7 @@ const {
   shouldAutoResume,
   stopProcess,
   cacheTtlMs,
+  shouldShowCacheCountdown,
   trackerRefreshMs,
   cacheLeft,
   clock,
@@ -464,6 +465,63 @@ test('the prompt cache lives five minutes unless set to an hour', () => {
   assert.equal(cacheTtlMs({}), 5 * 60_000)
   assert.equal(cacheTtlMs({ ENABLE_PROMPT_CACHING_1H_BEDROCK: '1' }), 60 * 60_000)
   assert.equal(cacheTtlMs({ ENABLE_PROMPT_CACHING_1H: '1', CLAUDE_CODE_PROMPT_CACHE_TTL: '5m' }), 5 * 60_000)
+})
+
+test('shouldShowCacheCountdown respects auto, always, and off modes', () => {
+  const ttl5m = 5 * 60_000
+  const ttl1h = 60 * 60_000
+  assert.equal(shouldShowCacheCountdown('auto', ttl5m), true)
+  assert.equal(shouldShowCacheCountdown('auto', ttl1h), false)
+  assert.equal(shouldShowCacheCountdown(undefined, ttl5m), true)
+  assert.equal(shouldShowCacheCountdown(undefined, ttl1h), false)
+  assert.equal(shouldShowCacheCountdown('always', ttl5m), true)
+  assert.equal(shouldShowCacheCountdown('always', ttl1h), true)
+  assert.equal(shouldShowCacheCountdown('off', ttl5m), false)
+  assert.equal(shouldShowCacheCountdown('off', ttl1h), false)
+})
+
+test('inboxRow and inboxModel hide cache countdown when cacheCountdown disables it', () => {
+  const now = 1_000_000
+  const ttl5m = 5 * 60_000
+  const ttl1h = 60 * 60_000
+  const session = {
+    id: 's1',
+    sessionId: 's1',
+    name: 'idle session',
+    state: 'idle',
+    updatedAt: now - 60_000,
+    lastWriteAt: now - 60_000,
+    keepWarm: false,
+  }
+
+  // auto + 1h TTL -> countdown hidden
+  const auto1h = inboxRow(session, { pattern: anyKey, now, cacheTtl: ttl1h, cacheCountdown: 'auto' })
+  assert.equal(auto1h.cache, null)
+  assert.equal(auto1h.cacheExpiresAt, 0)
+
+  // always + 1h TTL -> countdown shown
+  const always1h = inboxRow(session, { pattern: anyKey, now, cacheTtl: ttl1h, cacheCountdown: 'always' })
+  assert.equal(always1h.cache, '59:00')
+  assert.equal(always1h.cacheExpiresAt, now - 60_000 + ttl1h)
+
+  // off + 5m TTL -> countdown hidden
+  const off5m = inboxRow(session, { pattern: anyKey, now, cacheTtl: ttl5m, cacheCountdown: 'off' })
+  assert.equal(off5m.cache, null)
+  assert.equal(off5m.cacheExpiresAt, 0)
+
+  // inboxModel passes cacheCountdown through
+  const model = inboxModel({
+    groups: groupSessions([session]),
+    hidden: [],
+    prs: {},
+    issues: {},
+    pattern: anyKey,
+    cacheTtl: ttl1h,
+    cacheCountdown: 'auto',
+    now,
+  })
+  assert.equal(model.loose[0].cache, null)
+  assert.equal(model.loose[0].cacheExpiresAt, 0)
 })
 
 test('the cache countdown runs from the last transcript write and stops at zero', () => {

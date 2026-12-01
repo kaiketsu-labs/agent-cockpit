@@ -153,6 +153,7 @@ const getCockpitConfig = env => {
     githubRepositories: get('githubRepositories', ''),
     closeTerminalOnArchive: get('closeTerminalOnArchive', true),
     notifyOnWaiting: get('notifyOnWaiting', 'smart'),
+    cacheCountdown: get('cacheCountdown', 'auto'),
   }
 }
 
@@ -874,6 +875,7 @@ class SessionsProvider {
       issues: this.issues,
       pattern: this.pattern,
       cacheTtl: this.cacheTtl,
+      cacheCountdown: this.config?.cacheCountdown ?? 'auto',
       now: Date.now(),
       githubScope,
       activeSessionId: this.activeSessionId ?? null,
