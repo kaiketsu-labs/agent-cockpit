@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/kaiketsu-labs/agent-cockpit/compare/v0.10.0...v0.11.0) (2026-12-01)
+
+
+### Features
+
+* add agentCockpit.cacheCountdown setting to hide prompt cache countdown ([#77](https://github.com/kaiketsu-labs/agent-cockpit/issues/77)) ([e41f2f0](https://github.com/kaiketsu-labs/agent-cockpit/commit/e41f2f001ab87c5c5e32f02e452ee40e041be8ed))
+
 ## [0.10.0](https://github.com/kaiketsu-labs/agent-cockpit/compare/v0.9.1...v0.10.0) (2026-11-25)
 
 
