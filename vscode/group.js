@@ -709,10 +709,21 @@ const mergeSessions = (agents, files, pattern) => {
   return [...live, ...ended]
 }
 
+const CACHE_TTL_5M_MS = 5 * 60_000
+const CACHE_TTL_1H_MS = 60 * 60_000
+
 // Mirrors Claude Code's choice of prompt cache TTL for the main thread: 5 minutes unless set to an hour.
 const cacheTtlMs = env => {
   const ttl = env.CLAUDE_CODE_PROMPT_CACHE_TTL ?? (env.ENABLE_PROMPT_CACHING_1H || env.ENABLE_PROMPT_CACHING_1H_BEDROCK ? '1h' : '5m')
-  return ttl === '1h' ? 60 * 60_000 : 5 * 60_000
+  return ttl === '1h' ? CACHE_TTL_1H_MS : CACHE_TTL_5M_MS
+}
+
+// Controls whether the prompt cache countdown pill should be shown for the configured mode and TTL.
+// In 'auto' mode (default), only shows the countdown for 5-minute TTLs and hides it for 1-hour caching.
+const shouldShowCacheCountdown = (mode, cacheTtl) => {
+  if (mode === 'off') return false
+  if (mode === 'always') return true
+  return cacheTtl <= CACHE_TTL_5M_MS
 }
 
 const DEFAULT_TRACKER_REFRESH_SECONDS = 300
@@ -756,9 +767,10 @@ const shortCwd = cwd => {
 const NEEDS_YOU = new Set(['blocked', 'failed'])
 const IS_BUSY = new Set(['blocked', 'failed', 'working'])
 
-const inboxRow = (session, { pattern, now, cacheTtl, isHidden, activeSessionId }) => {
+const inboxRow = (session, { pattern, now, cacheTtl, cacheCountdown, isHidden, activeSessionId }) => {
   const status = STATUS[session.state] ?? { label: session.state }
-  const left = session.state !== 'working' && session.lastWriteAt ? cacheLeft(session.lastWriteAt, cacheTtl, now) : 0
+  const showCache = shouldShowCacheCountdown(cacheCountdown, cacheTtl)
+  const left = showCache && session.state !== 'working' && session.lastWriteAt ? cacheLeft(session.lastWriteAt, cacheTtl, now) : 0
   const folder = session.folder ?? session.ticket ?? null
   const ageStr = age(now - session.updatedAt)
   const isActiveTerminal = Boolean(
@@ -788,8 +800,8 @@ const inboxRow = (session, { pattern, now, cacheTtl, isHidden, activeSessionId }
 }
 
 // What the Inbox webview draws: sessions that need the person first, then one card per folder/ticket.
-const inboxModel = ({ groups, hidden, prs, issues, pattern, cacheTtl, now, githubScope, activeSessionId }) => {
-  const options = { pattern, now, cacheTtl, activeSessionId }
+const inboxModel = ({ groups, hidden, prs, issues, pattern, cacheTtl, cacheCountdown, now, githubScope, activeSessionId }) => {
+  const options = { pattern, now, cacheTtl, cacheCountdown, activeSessionId }
   const card = (group, isHidden) => {
     const key = group.ticket
     const ticketKey = folderTicket(key, pattern)
@@ -865,6 +877,7 @@ module.exports = {
   shouldAutoResume,
   stopProcess,
   cacheTtlMs,
+  shouldShowCacheCountdown,
   trackerRefreshMs,
   cacheLeft,
   clock,
